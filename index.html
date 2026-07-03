@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KORA — 你在中国的本地朋友</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night: #12141f;
+    --surface: #1b1e2c;
+    --surface-2: #232742;
+    --lantern: #ff8a3d;
+    --neon: #ff4d8d;
+    --ink: #f3efe4;
+    --ink-dim: #9a9db3;
+    --line: #33374d;
+    --radius: 14px;
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    background:var(--night);
+    color:var(--ink);
+    font-family:"Noto Sans SC", -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .display{ font-family:"Space Grotesk","Noto Sans SC",sans-serif; }
+  a{ color:inherit; }
+  img,svg{ display:block; max-width:100%; }
+
+  /* background texture: faint dotted map grid */
+  .map-bg{
+    position:fixed; inset:0; z-index:-1;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size:28px 28px;
+    opacity:0.5;
+  }
+
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 24px; }
+
+  header.top{
+    position:sticky; top:0; z-index:20;
+    background:rgba(18,20,31,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1040px; margin:0 auto;
+  }
+  .logo{
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:700; font-size:22px; letter-spacing:0.5px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo .dot{
+    width:9px; height:9px; border-radius:50%;
+    background:var(--lantern);
+    box-shadow:0 0 10px 2px rgba(255,138,61,0.7);
+  }
+  nav.top-nav{ display:flex; gap:28px; font-size:14px; color:var(--ink-dim); }
+  nav.top-nav a{ text-decoration:none; transition:color .2s; }
+  nav.top-nav a:hover, nav.top-nav a:focus-visible{ color:var(--ink); }
+  @media (max-width:640px){ nav.top-nav{ display:none; } }
+
+  /* HERO */
+  .hero{ padding:88px 0 64px; position:relative; overflow:hidden; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:13px; color:var(--lantern);
+    border:1px solid rgba(255,138,61,0.4);
+    background:rgba(255,138,61,0.08);
+    padding:6px 14px; border-radius:999px;
+    margin-bottom:24px;
+  }
+  h1.hero-title{
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:700;
+    font-size:clamp(40px,7vw,72px);
+    line-height:1.05;
+    margin:0 0 20px;
+    letter-spacing:-1px;
+  }
+  h1.hero-title .cn{ font-family:"Noto Sans SC",sans-serif; font-weight:900; }
+  h1.hero-title .accent{ color:var(--lantern); }
+  .hero-sub{
+    font-size:18px; color:var(--ink-dim); max-width:560px; margin:0 0 40px;
+  }
+
+  .hero-grid{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:48px; align-items:center;
+  }
+  @media (max-width:860px){ .hero-grid{ grid-template-columns:1fr; } }
+
+  /* chat mockup */
+  .chatcard{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:22px;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  }
+  .chatcard-head{
+    display:flex; align-items:center; gap:10px;
+    padding-bottom:14px; margin-bottom:16px;
+    border-bottom:1px solid var(--line);
+    font-size:13px; color:var(--ink-dim);
+  }
+  .avatar{
+    width:30px; height:30px; border-radius:50%;
+    background:linear-gradient(135deg,var(--lantern),var(--neon));
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:13px; color:#12141f;
+  }
+  .bubble{
+    max-width:88%;
+    padding:12px 16px;
+    border-radius:16px;
+    font-size:14.5px;
+    margin-bottom:12px;
+  }
+  .bubble.kora{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-bottom-left-radius:4px;
+  }
+  .bubble.user{
+    background:var(--lantern);
+    color:#1c1204;
+    margin-left:auto;
+    border-bottom-right-radius:4px;
+    font-weight:500;
+  }
+
+  section{ padding:72px 0; border-top:1px solid var(--line); }
+  .section-head{ max-width:640px; margin-bottom:44px; }
+  .kicker{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:13px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--lantern); margin-bottom:10px; display:block;
+  }
+  h2{
+    font-size:clamp(26px,4vw,36px);
+    margin:0 0 14px;
+    font-weight:900;
+  }
+  .section-head p{ color:var(--ink-dim); font-size:16px; margin:0; }
+
+  /* problem / trap diagram */
+  .trap-diagram{
+    display:grid; grid-template-columns:1fr auto 1fr; gap:20px; align-items:center;
+    background:var(--surface); border:1px solid var(--line); border-radius:20px;
+    padding:32px 24px; margin-top:16px;
+  }
+  @media (max-width:700px){ .trap-diagram{ grid-template-columns:1fr; } .trap-diagram .arrow-col{ transform:rotate(90deg); margin:0 auto; } }
+  .trap-col h3{ font-size:14px; margin:0 0 12px; color:var(--ink-dim); font-weight:700; letter-spacing:0.5px; }
+  .trap-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:14px;
+  }
+  .trap-item.bad{ background:rgba(255,77,141,0.08); color:#ffb3cf; text-decoration:line-through; text-decoration-color:rgba(255,77,141,0.6); }
+  .trap-item.good{ background:rgba(255,138,61,0.1); color:#ffd0a6; }
+  .arrow-col{ display:flex; justify-content:center; }
+  .arrow-col svg{ width:40px; height:40px; }
+
+  /* feature cards */
+  .cards{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:18px;
+  }
+  @media (max-width:860px){ .cards{ grid-template-columns:repeat(2,1fr); } }
+  @media (max-width:560px){ .cards{ grid-template-columns:1fr; } }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:24px;
+    transition:transform .2s ease, border-color .2s ease;
+  }
+  .card:hover{ transform:translateY(-3px); border-color:rgba(255,138,61,0.5); }
+  .card .icon{ font-size:26px; margin-bottom:14px; }
+  .card h3{ margin:0 0 8px; font-size:17px; }
+  .card p{ margin:0; color:var(--ink-dim); font-size:14px; }
+  .card.emergency{ border-color:rgba(255,77,141,0.35); }
+  .card.emergency .icon{ filter:none; }
+
+  /* steps */
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:780px){ .steps{ grid-template-columns:1fr; } }
+  .step{ position:relative; padding-left:0; }
+  .step-num{
+    font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:34px;
+    color:var(--lantern); opacity:0.85; margin-bottom:10px; display:block;
+  }
+  .step h3{ margin:0 0 8px; font-size:17px; }
+  .step p{ margin:0; color:var(--ink-dim); font-size:14px; }
+  .step-connector{ display:none; }
+  @media (min-width:781px){
+    .steps{ position:relative; }
+  }
+
+  /* cities */
+  .city-pills{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .pill{
+    border:1px solid var(--line); background:var(--surface);
+    padding:8px 16px; border-radius:999px; font-size:13.5px; color:var(--ink-dim);
+  }
+
+  footer{
+    padding:40px 0 60px; text-align:center; color:var(--ink-dim); font-size:13px;
+    border-top:1px solid var(--line);
+  }
+  footer .logo{ justify-content:center; margin-bottom:12px; }
+
+  ::selection{ background:var(--lantern); color:#1c1204; }
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--lantern); outline-offset:3px; border-radius:4px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="map-bg"></div>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="logo"><span class="dot"></span>KORA</div>
+    <nav class="top-nav">
+      <a href="#what">是什么</a>
+      <a href="#features">能做什么</a>
+      <a href="#howto">怎么用</a>
+      <a href="#cities">覆盖城市</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap" id="what" style="border-top:none;">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">🏮 AI 本地向导 · 面向来华外国人</span>
+        <h1 class="hero-title">
+          <span class="cn">KORA 是谁?</span><br>
+          <span class="accent">你在中国的</span><br>
+          <span class="cn">本地朋友。</span>
+        </h1>
+        <p class="hero-sub">
+          KORA 是一个 AI 聊天助手，专门帮来中国旅行、生活的外国人少走弯路——
+          吃什么、去哪玩、怎么打车、遇到麻烦怎么办，它都能用接地气的方式给出真实建议，
+          而不是甩给你一份过时的旅游攻略。
+        </p>
+      </div>
+
+      <div class="chatcard">
+        <div class="chatcard-head">
+          <span class="avatar">K</span>
+          与 KORA 的对话示例
+        </div>
+        <div class="bubble kora">
+          嗨！我是 KORA 👋 把我当成你那个真住在这儿、见多识广的中国朋友。
+          很多旅行 App 推荐的地方早就关门了，或者只是在 Instagram 上好看，实际很失望。
+          我不一样——我用实时本地数据，还会主动避开那些"游客陷阱"。
+        </div>
+        <div class="bubble user">上海哪里有便宜又好吃的面？</div>
+        <div class="bubble kora">
+          附近有家苍蝇馆子，¥28 一碗葱油拌面，本地人排队的那种——
+          不是网红打卡点，但真的好吃 🍜
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="section-head">
+      <span class="kicker">解决的问题</span>
+      <h2>为什么需要 KORA？</h2>
+      <p>外国游客最常踩的坑，是被指向"已经关门"或"金玉其外"的地方。KORA 用一份持续更新的黑名单，把这些坑先排除掉。</p>
+    </div>
+    <div class="trap-diagram">
+      <div class="trap-col">
+        <h3>普通攻略 / 地图给出的结果</h3>
+        <div class="trap-item bad">🚫 已经关店半年的"网红"餐厅</div>
+        <div class="trap-item bad">🚫 只为拍照好看、味道一般的店</div>
+        <div class="trap-item bad">🚫 专宰游客的"景区推荐"</div>
+      </div>
+      <div class="arrow-col">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <polyline points="13 5 20 12 13 19"></polyline>
+        </svg>
+      </div>
+      <div class="trap-col">
+        <h3>KORA 给出的结果</h3>
+        <div class="trap-item good">✅ 实时在营业、本地人常去的小店</div>
+        <div class="trap-item good">✅ 价格透明，说清楚值不值</div>
+        <div class="trap-item good">✅ 主动避开已收录的"游客陷阱"名单</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="features">
+    <div class="section-head">
+      <span class="kicker">功能</span>
+      <h2>KORA 能帮外国朋友做什么</h2>
+      <p>覆盖吃喝玩乐到应急求助，五个方向，一个对话框全部搞定。</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="icon">🍜</div>
+        <h3>美食推荐</h3>
+        <p>从 ¥30 的街边面条，到值得专程跨越城市去吃的一顿饭，按预算和口味给建议。</p>
+      </div>
+      <div class="card">
+        <div class="icon">🍸</div>
+        <h3>酒吧与夜生活</h3>
+        <p>藏在小巷里的 speakeasy、天台酒吧、本地人真正会去喝一杯的地方。</p>
+      </div>
+      <div class="card">
+        <div class="icon">🗺️</div>
+        <h3>导航与路线</h3>
+        <p>Google 地图在国内打不开，KORA 提供能实际用起来的地图和路线指引。</p>
+      </div>
+      <div class="card">
+        <div class="icon">💬</div>
+        <h3>生存指南</h3>
+        <p>移动支付怎么绑、VPN 怎么弄、点餐怎么说、公交地铁怎么坐，手把手教。</p>
+      </div>
+      <div class="card emergency">
+        <div class="icon">🚨</div>
+        <h3>紧急情况</h3>
+        <p>附近医院在哪、银行卡丢了怎么办，遇到突发状况时的第一反应指引。</p>
+      </div>
+      <div class="card">
+        <div class="icon">🌏</div>
+        <h3>全国城市通用</h3>
+        <p>上海、北京、成都、西安……不管去哪个中国城市，KORA 都能接得住。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="howto">
+    <div class="section-head">
+      <span class="kicker">怎么用</span>
+      <h2>三步开始对话</h2>
+      <p>不需要下载复杂的攻略文档，像跟朋友聊天一样直接问就行。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>说出你在哪座城市</h3>
+        <p>比如"我在成都""下周去西安"，KORA 会根据具体城市给出建议，而不是泛泛而谈。</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>描述你的需求</h3>
+        <p>想吃什么、想去什么类型的地方、遇到了什么麻烦，越具体，建议越精准。</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>拿到诚实的建议</h3>
+        <p>KORA 会给出实时、去除水分的推荐，不会把你带去已经不存在的地方。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="cities">
+    <div class="section-head">
+      <span class="kicker">覆盖范围</span>
+      <h2>任意中国城市都能问</h2>
+      <p>不局限于一线城市，KORA 的知识覆盖全国主要目的地。</p>
+    </div>
+    <div class="city-pills">
+      <span class="pill">上海</span>
+      <span class="pill">北京</span>
+      <span class="pill">成都</span>
+      <span class="pill">西安</span>
+      <span class="pill">广州</span>
+      <span class="pill">深圳</span>
+      <span class="pill">杭州</span>
+      <span class="pill">重庆</span>
+      <span class="pill">…以及更多</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="logo"><span class="dot"></span>KORA</div>
+  <p>如果你有正在中国旅行或生活的外国朋友，把 KORA 推荐给他们——<br>
+  少踩坑，多吃到真正好吃的东西。</p>
+</footer>
+
+</body>
+</html>
